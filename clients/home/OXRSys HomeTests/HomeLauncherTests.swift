@@ -204,6 +204,23 @@ final class HomeLauncherTests: XCTestCase {
         try expect(selected == runtimeURL.path, "Expected packaged runtime manifest to be preferred")
     }
 
+    func testRuntimeManifestCandidatesStopAtFilesystemRootWhenSourceTreeIsMissing() throws {
+        let missingSourceFile = "/nonexistent-oxrsys-build-host/projects/oxrsys/clients/home/HomeSupport.swift"
+        let appURL = URL(fileURLWithPath: "/nonexistent-oxrsys-install/OXRSys Home.app", isDirectory: true)
+
+        let candidates = SourceDefaults.runtimeManifestCandidates(
+            sourceFilePath: missingSourceFile,
+            bundleURL: appURL
+        )
+        try expect(
+            candidates == [
+                "/nonexistent-oxrsys-install/runtime/oxrsys-runtime.json",
+                "/build/runtime/oxrsys-runtime.json",
+            ],
+            "Expected the source-tree walk to stop at the filesystem root, got \(candidates)"
+        )
+    }
+
     func testQuestUsbAdbCustomPathOrdering() throws {
         let candidates = QuestUsbBridge.adbCandidatePaths(
             customPath: "/custom/adb",

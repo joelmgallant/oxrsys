@@ -2210,16 +2210,23 @@ enum SourceDefaults {
             .path
         append(packagedRuntime)
 
-        var repoRoot = URL(fileURLWithPath: sourceFilePath).deletingLastPathComponent()
+        // Standardize each step: Foundation reports the parent of "/" as "/..", so comparing
+        // unstandardized paths never reaches a fixed point and the walk loops forever on any
+        // machine where the source tree named by #filePath does not exist.
+        var repoRoot = URL(fileURLWithPath: sourceFilePath).deletingLastPathComponent().standardizedFileURL
         let fileManager = FileManager.default
-        while repoRoot.path != repoRoot.deletingLastPathComponent().path {
+        while true {
             let cmakePath = repoRoot.appendingPathComponent("CMakeLists.txt").path
             let runtimePath = repoRoot.appendingPathComponent("runtime").path
             if fileManager.fileExists(atPath: cmakePath) &&
                 fileManager.fileExists(atPath: runtimePath) {
                 break
             }
-            repoRoot.deleteLastPathComponent()
+            let parent = repoRoot.deletingLastPathComponent().standardizedFileURL
+            if parent.path == repoRoot.path {
+                break
+            }
+            repoRoot = parent
         }
         append(repoRoot.appendingPathComponent("build/runtime/oxrsys-runtime.json").path)
         return candidates
