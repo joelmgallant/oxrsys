@@ -20,6 +20,11 @@ This file tracks user-facing, integration-facing, and runtime-relevant changes f
   `Failed to bind control socket on port 9946` and never streamed. Subnautica through OpenComposite
   hit this when OpenComposite restarted its session to register controls. The runtime's sockets and
   the encoder helper's control socket and stderr pipe are now close-on-exec from creation.
+- Fixed OXRSys Home hanging at launch, before its first window, on Macs other than the build host.
+  Looking for a development runtime manifest, Home walks up from its build-time source path; when
+  that tree does not exist, the walk reached `/`, whose parent Foundation reports as `/..`, so the
+  loop never ended (seen with the 1.3.0 release on macOS 15.8.1). The walk now stops at the
+  filesystem root.
 
 ## 1.3.0 - TBD
 
